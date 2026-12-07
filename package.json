@@ -1,0 +1,14 @@
+{
+  "name": "orbit-cold-emailing-tool",
+  "version": "1.0.0",
+  "description": "Orbit — zero-API-key Indian startup founder outreach tool built for the Proofr founding engineer assignment.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["cold-email", "startups", "india", "founder-outreach"],
+  "license": "MIT"
+}
