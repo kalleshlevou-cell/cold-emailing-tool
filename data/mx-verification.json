@@ -1,0 +1,430 @@
+[
+  {
+    "id": "sarvam",
+    "domain": "sarvam.ai",
+    "candidates": [
+      "pratyush@sarvam.ai",
+      "pratyush.kumar@sarvam.ai",
+      "pkumar@sarvam.ai",
+      "pratyushk@sarvam.ai"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "smtp.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "composio",
+    "domain": "composio.dev",
+    "candidates": [
+      "soham@composio.dev",
+      "soham.ganatra@composio.dev",
+      "sganatra@composio.dev",
+      "sohamg@composio.dev"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "emergent",
+    "domain": "emergent.sh",
+    "candidates": [
+      "mukund@emergent.sh",
+      "mukund.jha@emergent.sh",
+      "mjha@emergent.sh",
+      "mukundj@emergent.sh"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "neysa",
+    "domain": "neysa.ai",
+    "candidates": [
+      "sharad@neysa.ai",
+      "sharad.sanghi@neysa.ai",
+      "ssanghi@neysa.ai",
+      "sharads@neysa.ai"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "neysa-ai.mail.protection.outlook.com"
+    ],
+    "provider": "Microsoft 365",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "hasura",
+    "domain": "hasura.io",
+    "candidates": [
+      "tanmai@hasura.io",
+      "tanmai.gopal@hasura.io",
+      "tgopal@hasura.io",
+      "tanmaig@hasura.io"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "appsmith",
+    "domain": "appsmith.com",
+    "candidates": [
+      "abhishek@appsmith.com",
+      "abhishek.nayak@appsmith.com",
+      "anayak@appsmith.com",
+      "abhishekn@appsmith.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "rocketlane",
+    "domain": "rocketlane.com",
+    "candidates": [
+      "srikrishnan@rocketlane.com",
+      "srikrishnan.ganesan@rocketlane.com",
+      "sganesan@rocketlane.com",
+      "srikrishnang@rocketlane.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "sprinto",
+    "domain": "sprinto.com",
+    "candidates": [
+      "girish@sprinto.com",
+      "girish.redekar@sprinto.com",
+      "gredekar@sprinto.com",
+      "girishr@sprinto.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "ultrahuman",
+    "domain": "ultrahuman.com",
+    "candidates": [
+      "mohit@ultrahuman.com",
+      "mohit.kumar@ultrahuman.com",
+      "mkumar@ultrahuman.com",
+      "mohitk@ultrahuman.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "pixxel",
+    "domain": "pixxel.space",
+    "candidates": [
+      "awais@pixxel.space",
+      "awais.ahmed@pixxel.space",
+      "aahmed@pixxel.space",
+      "awaisa@pixxel.space"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "smtp.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "agnikul",
+    "domain": "agnikul.in",
+    "candidates": [
+      "srinath@agnikul.in",
+      "srinath.ravichandran@agnikul.in",
+      "sravichandran@agnikul.in",
+      "srinathr@agnikul.in"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": false,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "setu",
+    "domain": "setu.co",
+    "candidates": [
+      "sahil@setu.co",
+      "sahil.kini@setu.co",
+      "skini@setu.co",
+      "sahilk@setu.co"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "smallcase",
+    "domain": "smallcase.com",
+    "candidates": [
+      "vasanth@smallcase.com",
+      "vasanth.kamath@smallcase.com",
+      "vkamath@smallcase.com",
+      "vasanthk@smallcase.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "groww",
+    "domain": "groww.in",
+    "candidates": [
+      "lalit@groww.in",
+      "lalit.keshre@groww.in",
+      "lkeshre@groww.in",
+      "lalitk@groww.in"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "smtp.google.com",
+      "mailstream-bom.mxrecord.mx",
+      "mailstream-eu1.mxrecord.io"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "ather",
+    "domain": "atherenergy.com",
+    "candidates": [
+      "tarun@atherenergy.com",
+      "tarun.mehta@atherenergy.com",
+      "tmehta@atherenergy.com",
+      "tarunm@atherenergy.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "razorpay",
+    "domain": "razorpay.com",
+    "candidates": [
+      "harshil@razorpay.com",
+      "harshil.mathur@razorpay.com",
+      "hmathur@razorpay.com",
+      "harshilm@razorpay.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "zerodha",
+    "domain": "zerodha.com",
+    "candidates": [
+      "nithin@zerodha.com",
+      "nithin.kamath@zerodha.com",
+      "nkamath@zerodha.com",
+      "nithink@zerodha.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "cred",
+    "domain": "cred.club",
+    "candidates": [
+      "kunal@cred.club",
+      "kunal.shah@cred.club",
+      "kshah@cred.club",
+      "kunals@cred.club"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "smtp.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "zepto",
+    "domain": "zeptonow.com",
+    "candidates": [
+      "aadit@zeptonow.com",
+      "aadit.palicha@zeptonow.com",
+      "apalicha@zeptonow.com",
+      "aaditp@zeptonow.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "smtp.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "postman",
+    "domain": "postman.com",
+    "candidates": [
+      "abhinav@postman.com",
+      "abhinav.asthana@postman.com",
+      "aasthana@postman.com",
+      "abhinava@postman.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "browserstack",
+    "domain": "browserstack.com",
+    "candidates": [
+      "ritesh@browserstack.com",
+      "ritesh.arora@browserstack.com",
+      "rarora@browserstack.com",
+      "ritesha@browserstack.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "smtp.google.com",
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com"
+    ],
+    "provider": "Google Workspace",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "id": "darwinbox",
+    "domain": "darwinbox.com",
+    "candidates": [
+      "rohit@darwinbox.com",
+      "rohit.chennamaneni@darwinbox.com",
+      "rchennamaneni@darwinbox.com",
+      "rohitc@darwinbox.com"
+    ],
+    "mxValid": true,
+    "mxHosts": [
+      "darwinbox-com.mail.protection.outlook.com"
+    ],
+    "provider": "Microsoft 365",
+    "spfPresent": true,
+    "dmarcPresent": true,
+    "checkedAt": "2026-12-07"
+  }
+]
