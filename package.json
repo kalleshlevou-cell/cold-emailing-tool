@@ -4,7 +4,9 @@
   "description": "Orbit — zero-API-key Indian startup founder outreach tool built for the Proofr founding engineer assignment.",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node scripts/test.mjs",
+    "verify-mx": "node scripts/verify-emails.mjs"
   },
   "engines": {
     "node": ">=18.0.0"

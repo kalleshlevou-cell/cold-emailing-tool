@@ -10,11 +10,12 @@ Cold-emailing founders only works when a candidate leads with genuine common gro
 
 From the minimal brief, I designed **Orbit** around the five-step loop end-to-end:
 
-1. **Add your background (`My background`)**: Upload a CV (`.txt`, `.md`, `.docx`, or text-based `.pdf`) or paste resume text. Orbit extracts structured facts locally—**education, past companies, skills, and interests**—alongside quick preference answers (target role, preferred stage, city, portfolio URL).
-2. **Find the right people (`Discover`)**: Ranks a curated pool of **22 Indian startups** with match percentages and specific, human-readable relevance reasons (e.g., alumni overlap, shared technical stack, stage/city fit).
-3. **Profile view (Slide-over Founder Drawer)**: Shows each founder's **verified education, prior companies, founding story, company context, why they match the user**, and a **live/snapshot DNS MX email-verification card**.
-4. **Review and send emails (`Drafts` + `Safe Test Send`)**: Generates a concise (80–140 word), 3-tone cold email built strictly from overlapping user and founder facts, displays which facts were referenced, and provides a **safety-locked Test Send to Yourself** (`mailto:` to your own email, `.eml` download, or companion server `.eml` preview in `outbox-test/`). Real founders are never emailed.
-5. **Track outreach (`Outreach`)**: A responsive local pipeline tracker with KPIs (test sends, follow-ups queued, replies/chats, response rate), status updates, and editable next-step notes.
+1. **Add your background (`My background`)**: Upload a CV (`.txt`, `.md`, `.docx`, or text-based `.pdf`), paste resume text, or click **Load sample CV & extract**. Orbit extracts structured facts locally—**education, past companies, skills, and interests**—alongside quick preference answers (target role, preferred stage, city, portfolio URL).
+2. **Find the right people (`Discover`)**: Ranks a curated pool of **22 Indian startups** with match percentages, specific relevance reasons, live search-term highlighting, and category/stage filters.
+3. **Profile view (Slide-over Founder Drawer)**: Shows each founder's **verified education, prior companies, founding story, visual score-breakdown bars, company context**, and a **live/snapshot DNS MX email-verification card**.
+4. **Review and send emails (`Drafts` + `Safe Test Send`)**: Generates a concise (80–140 word), 3-tone cold email built strictly from overlapping user and founder facts, includes a **"Why this email works"** explainer and grounded-facts strip, and provides a **safety-locked Test Send to Yourself** (`mailto:` to your own email, `.eml` download, or companion server `.eml` preview in `outbox-test/`). Real founders are never emailed.
+5. **Track outreach (`Outreach`)**: A responsive local pipeline tracker with KPIs (test sends, follow-ups queued, replies/chats, response rate), status updates, **follow-up date scheduling with overdue badges**, editable next-step notes, and **one-click CSV export**.
+6. **Productivity polish**: Supports dark/light theme persistence, accessible `<dialog>` modals, and keyboard shortcuts (`d`, `w`, `o`, `p`, `?`).
 
 ---
 
@@ -94,6 +95,7 @@ To prevent "AI-sounding" flattery or hallucinated facts:
 - **Optional Companion Server (`server.js`)**: Zero-dependency Node.js server (`npm start` / `node server.js`) that serves the app on `http://127.0.0.1:4173` and adds two live endpoints:
   - `GET /api/verify-domain?domain=...`: Live DNS MX, SPF, and DMARC checks from the UI.
   - `POST /api/test-send`: Safety-locked endpoint (rejects non-user recipients with HTTP 403) that writes an RFC-5322 `.eml` preview file to `outbox-test/`.
+- **Automated Verification (`npm test`)**: `scripts/test.mjs` validates zero API keys/secrets in the repo, 22-startup dataset & MX snapshot integrity, the 9 required Methodology headings, `.txt`/`.docx`/`.pdf` extraction via `DecompressionStream`, and end-to-end UI rendering.
 
 **Why this stack?** Zero build step, zero `npm install` bloat, instant startup, works both as a static hosted site and with live local DNS verification, and trivial for any reviewer to audit line by line.
 

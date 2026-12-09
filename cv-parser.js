@@ -128,17 +128,26 @@
       const endIdx = latin1.indexOf("endstream", dataStart);
       if (endIdx === -1) break;
 
-      const rawSlice = bytes.slice(dataStart, endIdx);
+      let dataEnd = endIdx;
+      if (dataEnd > dataStart && bytes[dataEnd - 1] === 0x0a) dataEnd -= 1;
+      if (dataEnd > dataStart && bytes[dataEnd - 1] === 0x0d) dataEnd -= 1;
+
+      const rawSlice = bytes.slice(dataStart, dataEnd);
       let decodedText = "";
       if (/\/FlateDecode/.test(headerWindow)) {
         try {
           const inflated = await inflateBytes(rawSlice, "deflate");
           decodedText = new TextDecoder("latin1").decode(inflated);
         } catch {
-          decodedText = "";
+          try {
+            const inflatedRaw = await inflateBytes(rawSlice, "deflate-raw");
+            decodedText = new TextDecoder("latin1").decode(inflatedRaw);
+          } catch {
+            decodedText = "";
+          }
         }
       } else {
-        decodedText = latin1.slice(dataStart, endIdx);
+        decodedText = latin1.slice(dataStart, dataEnd);
       }
 
       if (decodedText && /Tj|TJ/.test(decodedText)) {

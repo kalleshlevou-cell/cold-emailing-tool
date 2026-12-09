@@ -28,6 +28,14 @@ python -m http.server 4173
 
 Open [http://localhost:4173](http://localhost:4173). Everything — including local CV extraction, matching, pre-verified DNS MX snapshot data, `.eml` test downloads, and `mailto:` self-testing — works with zero backend.
 
+### Run automated verification tests
+
+```bash
+npm test
+```
+
+Runs `scripts/test.mjs` to verify zero secrets/API keys, 22-startup dataset & MX snapshot integrity, pure-JS `.txt`/`.docx`/`.pdf` CV parsing, Methodology headings, and UI flow.
+
 ### Re-run the DNS MX verification script
 
 ```bash
@@ -57,6 +65,7 @@ Queries live `MX`, `SPF`, and `DMARC` records for all 22 startup domains and ref
 | `data/startups.js` | 22 curated Indian startups with verified founder backgrounds |
 | `data/mx-snapshot.js` & `data/mx-verification.json` | Pre-verified DNS MX/SPF/DMARC snapshot for all 22 startup domains |
 | `scripts/verify-emails.mjs` | Standalone Node.js DNS MX/SPF/DMARC verifier |
+| `scripts/test.mjs` | Zero-dependency automated test suite (`npm test`) |
 | `server.js` | Zero-dependency companion HTTP server with `/api/verify-domain` and safety-locked `/api/test-send` |
 | `METHODOLOGY.md` | Complete Methodology Doc covering all 9 required sections |
 

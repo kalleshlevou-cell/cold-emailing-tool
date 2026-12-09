@@ -467,12 +467,15 @@
           </div>
 
           <details class="paste-box">
-            <summary>Or paste CV / LinkedIn text directly to extract facts</summary>
+            <summary>Or paste CV / LinkedIn text directly — or try a sample CV</summary>
             <div class="field" style="margin-top:10px">
               <label for="cv-paste">Resume or LinkedIn summary text</label>
               <textarea id="cv-paste" placeholder="Paste your resume bullets, education, past internships/companies, and skills here..."></textarea>
             </div>
-            <button type="button" class="button secondary small" id="extract-paste-btn">Extract facts from pasted text</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="button secondary small" id="extract-paste-btn">Extract facts from pasted text</button>
+              <button type="button" class="button ghost small" id="load-sample-cv-btn">Load sample CV &amp; extract</button>
+            </div>
           </details>
 
           <form id="profile-form" class="form-grid" novalidate>
@@ -527,7 +530,7 @@
             </div>
             <div class="field full">
               <label for="profile-goals">What are you looking for?</label>
-              <textarea id="profile-goals">${escapeHtml(p.goals)}</textarea>
+              <textarea id="profile-goals" name="goals">${escapeHtml(p.goals)}</textarea>
             </div>
             <div class="profile-actions full">
               <button type="button" class="button secondary" id="reset-demo-btn">Reset to sample profile</button>
@@ -570,11 +573,22 @@
       </div>
     `;
 
-    // Fix missing name attribute on goals textarea inside template above
-    document.getElementById("profile-goals").setAttribute("name", "goals");
-
     document.getElementById("cv-upload").addEventListener("change", handleCVUpload);
     document.getElementById("extract-paste-btn").addEventListener("click", handlePastedCV);
+    document.getElementById("load-sample-cv-btn").addEventListener("click", () => {
+      const sample = [
+        "Riya Sharma",
+        "riya.sharma@example.com",
+        "https://github.com/riya-builds",
+        "B.Tech Computer Science, IIT Madras (2025)",
+        "Software Engineering Intern at Hasura — built GraphQL observability tooling and Python CLI helpers",
+        "Skills: Python, TypeScript, React, SQL, GraphQL, LLMs, AI Agents, Docker",
+        "Interests: AI Infrastructure, Developer Tools, Consumer AI, early-stage teams"
+      ].join("\n");
+      document.getElementById("cv-paste").value = sample;
+      const facts = window.CVParser.extractStructuredFacts(sample);
+      applyExtractedFacts(facts, "Sample CV (IIT Madras)");
+    });
     document.getElementById("reset-demo-btn").addEventListener("click", () => {
       state.profile = { ...defaultProfile };
       state.cvName = "";
@@ -835,6 +849,7 @@
               <div class="draft-editor-actions">
                 <span style="font-size:0.75rem;color:var(--subtle)">Safety lock: real founders are never emailed</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="button ghost small" data-action="regen-draft">↻ Regenerate</button>
                   <button type="button" class="button secondary small" data-action="copy-draft">Copy</button>
                   <button type="button" class="button secondary small" data-action="save-draft">Save edits</button>
                   <button type="button" class="button small" data-action="open-test-send">Test send to myself ↗</button>
@@ -1124,7 +1139,7 @@
                             ? `<span>${escapeHtml(item.followUpDate)}</span>${isOverdue ? `<span class="badge badge--amber">Follow up today</span>` : ""}<button class="btn-schedule-followup" data-sched="${escapeHtml(item.id)}">Change</button>`
                             : showSchedule ? `<button class="btn-schedule-followup" data-sched="${escapeHtml(item.id)}">Schedule follow-up</button>` : ""
                           }
-                          <input type="date" class="followup-date-input" data-date-pick="${escapeHtml(item.id)}" style="display:none" value="${escapeHtml(item.followUpDate || "")}">
+                          <input type="date" class="followup-date-input" data-date-pick="${escapeHtml(item.id)}" aria-label="Follow-up date for ${escapeHtml(company.name)}" style="display:none" value="${escapeHtml(item.followUpDate || "")}">
                         </div>
                       </td>
                       <td>
@@ -1270,8 +1285,9 @@
               <span class="mx-badge">${mx.mxValid ? `✓ MX Verified (${escapeHtml(mx.provider)})` : "Snapshot unverified"}</span>
             </div>
             <div class="mx-row">
-              <span>Likely patterns: <code>${escapeHtml((mx.patterns || []).join(", "))}</code></span>
+              <span>Ranked patterns: <code>${escapeHtml((mx.patterns || []).join(", "))}</code></span>
             </div>
+            ${mx.mxHosts && mx.mxHosts.length ? `<div class="mx-row" style="color:var(--muted);font-size:0.75rem"><span>Primary MX: <code>${escapeHtml(mx.mxHosts[0])}</code></span></div>` : ""}
             <div class="mx-row" style="color:var(--muted);font-size:0.75rem">
               <span>SPF: ${mx.spfPresent ? "Yes" : "No"} · DMARC: ${mx.dmarcPresent ? "Yes" : "No"} · Checked ${escapeHtml(mx.checkedAt || "2026-12-07")}</span>
               ${serverOnline ? `<button type="button" class="button secondary small" id="live-mx-btn">Re-verify live DNS</button>` : ""}
@@ -1395,6 +1411,20 @@
         break;
       }
       case "save-draft": saveDraftEdits(); break;
+      case "regen-draft": {
+        const draft = state.drafts.find((d) => d.id === activeDraftId);
+        const company = draft && companyById(draft.companyId);
+        if (draft && company) {
+          const regen = buildDraftText(company, draft.tone || "builder");
+          draft.subject = regen.subject;
+          draft.body = regen.body;
+          draft.updatedAt = new Date().toISOString();
+          persist();
+          renderDrafts();
+          showToast("Draft regenerated from your latest profile.");
+        }
+        break;
+      }
       case "copy-draft": {
         const draft = saveDraftEdits(true);
         if (draft && navigator.clipboard) {
