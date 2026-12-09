@@ -65,6 +65,7 @@
           <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumb-current">Discover</strong></div>
           <div class="topbar-right">
             <span class="privacy-chip" id="mode-chip"><span aria-hidden="true"></span> Safe test mode</span>
+            <button type="button" class="dark-toggle" id="dark-toggle" aria-label="Toggle dark mode">🌙</button>
             <button type="button" class="help-button" id="about-button" aria-label="About Orbit and methodology">?</button>
           </div>
         </header>
@@ -75,6 +76,7 @@
           <span>Curated India Startup Pool · Local-first &amp; zero API keys</span>
           <span>✳ &nbsp; Safe assignment mode: test sends target your own email only</span>
         </footer>
+        <p class="shortcut-hint">Press <kbd>?</kbd> for keyboard shortcuts</p>
       </div>
     </div>
 
@@ -83,6 +85,7 @@
     <dialog id="founder-dialog" class="drawer-dialog" closedby="any" aria-labelledby="founder-dialog-title"></dialog>
     <dialog id="test-send-dialog" class="modal-dialog" closedby="any" aria-labelledby="test-send-title"></dialog>
     <dialog id="about-dialog" class="drawer-dialog" closedby="any" aria-labelledby="about-dialog-title"></dialog>
+    <dialog id="shortcuts-modal" class="modal-dialog" closedby="any" aria-labelledby="shortcuts-modal-title"></dialog>
 
     <script src="data/startups.js"></script>
     <script src="data/mx-snapshot.js"></script>

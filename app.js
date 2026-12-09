@@ -40,6 +40,17 @@
   const founderDialog = document.getElementById("founder-dialog");
   const testSendDialog = document.getElementById("test-send-dialog");
   const aboutDialog = document.getElementById("about-dialog");
+  const shortcutsModal = document.getElementById("shortcuts-modal");
+
+  // ── Feature 6: Dark mode init ──
+  (function initTheme() {
+    const saved = localStorage.getItem("orbit-theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = saved || (prefersDark ? "dark" : "light");
+    if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    const btn = document.getElementById("dark-toggle");
+    if (btn) btn.textContent = theme === "dark" ? "☀️" : "🌙";
+  })();
 
   function loadState() {
     try {
@@ -70,6 +81,15 @@
     return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[ch]);
+  }
+
+  // ── Feature 1: highlight helper ──
+  function highlightText(el, query) {
+    if (!query) return;
+    const text = el.textContent;
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(${escaped})`, "gi");
+    el.innerHTML = text.replace(regex, "<mark>$1</mark>");
   }
 
   function initials(value) {
@@ -390,6 +410,18 @@
       stageFilter = event.target.value;
       renderDiscover();
     });
+
+    // ── Feature 1: apply highlights after render ──
+    if (searchTerm.trim()) {
+      root.querySelectorAll(".startup-row").forEach((row) => {
+        const nameEl = row.querySelector(".startup-title strong");
+        const founderEl = row.querySelector(".founder-line");
+        const descEl = row.querySelector(".startup-desc");
+        if (nameEl) highlightText(nameEl, searchTerm.trim());
+        if (founderEl) highlightText(founderEl, searchTerm.trim());
+        if (descEl) highlightText(descEl, searchTerm.trim());
+      });
+    }
   }
 
   function renderProfile() {
@@ -748,6 +780,48 @@
                 · Founder context: ${escapeHtml((company.founderBackground && company.founderBackground.education) || company.role)}.
               </div>
 
+              <details class="draft-context" style="margin-block-start:-4px;cursor:pointer">
+                <summary style="font-weight:700;cursor:pointer">Why this email works</summary>
+                <ul style="margin:8px 0 0;padding-inline-start:18px;line-height:1.65">
+                  ${(function buildExplainerBullets(draft, match, company) {
+                    const bullets = [];
+                    const bodyLower = draft.body.toLowerCase();
+                    const edu = (state.profile.education || "").toLowerCase();
+                    const instituteMatch = ["iit", "nit", "bits", "iim"].find((inst) => edu.includes(inst) && bodyLower.includes(inst));
+                    if (instituteMatch) {
+                      bullets.push(`Uses shared ${instituteMatch.toUpperCase()} background`);
+                    } else if (match.sharedBackground.length) {
+                      bullets.push(`References shared background: ${escapeHtml(match.sharedBackground[0])}`);
+                    }
+                    const wc = draft.body.trim().split(/\s+/).filter(Boolean).length;
+                    if (wc <= 150) {
+                      bullets.push(`Short — ${wc} words, well under 150`);
+                    } else {
+                      bullets.push(`Concise — ${wc} words`);
+                    }
+                    if (match.sharedSignals.length) {
+                      const term = match.sharedSignals[0];
+                      if (bodyLower.includes(term.toLowerCase())) {
+                        bullets.push(`References "${escapeHtml(term)}" from their product stack`);
+                      } else {
+                        bullets.push(`Anchors to "${escapeHtml(term)}" relevant to their domain`);
+                      }
+                    } else if (company.description) {
+                      const descWords = company.description.split(/\W+/).filter((w) => w.length > 5);
+                      const matchedWord = descWords.find((w) => bodyLower.includes(w.toLowerCase()));
+                      if (matchedWord) {
+                        bullets.push(`References "${escapeHtml(matchedWord)}" from their product description`);
+                      }
+                    }
+                    const hasLowFriction = /\?$/.test(draft.body.trim()) || /quick call|15.?min|chat/.test(bodyLower);
+                    if (hasLowFriction) {
+                      bullets.push("Ends with a low-friction ask");
+                    }
+                    return bullets.map((b) => `<li>${b}</li>`).join("");
+                  })(active, match, company)}
+                </ul>
+              </details>
+
               <div class="draft-editor-actions">
                 <span style="font-size:0.75rem;color:var(--subtle)">Safety lock: real founders are never emailed</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -973,6 +1047,7 @@
           <p>Private, local-only pipeline tracker for test sends, follow-ups, and founder replies.</p>
         </div>
         <div class="heading-actions">
+          <button type="button" class="button secondary" data-action="export-csv">↓ Export CSV</button>
           <button type="button" class="button secondary" data-action="discover">＋ Add another startup</button>
         </div>
       </section>
@@ -1006,6 +1081,7 @@
                   <th scope="col">Subject</th>
                   <th scope="col">Logged</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Follow-up</th>
                   <th scope="col">Notes / Next step</th>
                 </tr>
               </thead>
@@ -1014,8 +1090,11 @@
                   const company = companyById(item.companyId);
                   if (!company) return "";
                   const date = new Date(item.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+                  const showSchedule = item.status === "Test Sent" || item.status === "Follow-up";
+                  const todayStr = new Date().toISOString().slice(0, 10);
+                  const isOverdue = item.followUpDate && item.followUpDate <= todayStr;
                   return `
-                    <tr>
+                    <tr${isOverdue ? ' class="row--overdue"' : ""}>
                       <th scope="row">
                         <span class="table-company">
                           ${companyMark(company, true)}
@@ -1028,6 +1107,15 @@
                         <select class="status-select" data-status="${escapeHtml(item.id)}" aria-label="Status for ${escapeHtml(company.name)}">
                           ${["Test Sent", "Follow-up", "Replied", "Coffee Chat", "Archived"].map((st) => `<option${st === item.status ? " selected" : ""}>${st}</option>`).join("")}
                         </select>
+                      </td>
+                      <td>
+                        <div class="followup-date-cell">
+                          ${item.followUpDate
+                            ? `<span>${escapeHtml(item.followUpDate)}</span>${isOverdue ? `<span class="badge badge--amber">Follow up today</span>` : ""}<button class="btn-schedule-followup" data-sched="${escapeHtml(item.id)}">Change</button>`
+                            : showSchedule ? `<button class="btn-schedule-followup" data-sched="${escapeHtml(item.id)}">Schedule follow-up</button>` : ""
+                          }
+                          <input type="date" class="followup-date-input" data-date-pick="${escapeHtml(item.id)}" style="display:none" value="${escapeHtml(item.followUpDate || "")}">
+                        </div>
                       </td>
                       <td>
                         <input class="note-input" type="text" data-note="${escapeHtml(item.id)}" value="${escapeHtml(item.note || "")}" aria-label="Notes for ${escapeHtml(company.name)}" placeholder="Add next step...">
@@ -1073,6 +1161,32 @@
         }
       });
     });
+
+    // ── Feature 3: Schedule follow-up ──
+    root.querySelectorAll("[data-sched]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = btn.dataset.sched;
+        const cell = btn.closest(".followup-date-cell");
+        const dateInput = cell && cell.querySelector(`[data-date-pick="${id}"]`);
+        if (dateInput) {
+          dateInput.style.display = dateInput.style.display === "none" ? "inline-block" : "none";
+          if (dateInput.style.display !== "none") dateInput.focus();
+        }
+      });
+    });
+    root.querySelectorAll("[data-date-pick]").forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        const id = inp.dataset.datePick;
+        const entry = state.outreach.find((o) => o.id === id);
+        if (entry && inp.value) {
+          entry.followUpDate = inp.value;
+          entry.updatedAt = new Date().toISOString();
+          persist();
+          renderOutreach();
+          showToast("Follow-up date saved.");
+        }
+      });
+    });
   }
 
   function openCompany(companyId) {
@@ -1110,6 +1224,26 @@
         <div class="detail-section">
           <h3>Why ${escapeHtml(company.founder.split(" ")[0])} matches you · ${match.score}%</h3>
           <p>${match.reasons.map((r) => `<span class="fact-chip highlight">${escapeHtml(r)}</span>`).join(" ")}</p>
+          <div class="score-breakdown" style="margin-block-start:12px">
+            ${(function renderScoreBars(match) {
+              const domainPts = Math.min(34, (match.sharedSignals && match.sharedSignals.length ? match.sharedSignals.length * 8 : 0));
+              const bgPts = Math.min(20, (match.sharedBackground && match.sharedBackground.length ? match.sharedBackground.length * 12 : 0));
+              const cityPts = match.cityFit ? 10 : 0;
+              const stagePts = match.stageFit ? 8 : 0;
+              const basePts = 26;
+              const bars = [
+                { label: "Skills/Domain", pts: domainPts, max: 34 },
+                { label: "Alumni/Background", pts: bgPts, max: 20 },
+                { label: "City", pts: cityPts, max: 10 },
+                { label: "Stage", pts: stagePts, max: 8 },
+                { label: "Base", pts: basePts, max: 26 }
+              ];
+              return bars.map(({ label, pts, max }) => {
+                const pct = Math.min(100, Math.round((pts / max) * 100));
+                return `<div class="score-bar-row"><span>${escapeHtml(label)}</span><div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div><span class="score-bar-value">${pts}</span></div>`;
+              }).join("");
+            })(match)}
+          </div>
           <p style="margin-top:8px">${escapeHtml(company.whyWorkHere || company.description)}</p>
         </div>
 
@@ -1215,7 +1349,7 @@
       const r = dialog.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
     };
-    for (const dlg of [founderDialog, testSendDialog, aboutDialog]) {
+    for (const dlg of [founderDialog, testSendDialog, aboutDialog, shortcutsModal]) {
       let downOutside = false;
       dlg.addEventListener("pointerdown", (e) => { downOutside = isOutside(e, dlg); });
       dlg.addEventListener("pointerup", (e) => { if (downOutside && isOutside(e, dlg)) dlg.close(); });
@@ -1243,6 +1377,7 @@
       case "close-founder": founderDialog.close(); break;
       case "close-test-send": testSendDialog.close(); break;
       case "close-about": aboutDialog.close(); break;
+      case "close-shortcuts": shortcutsModal.close(); break;
       case "create-draft": {
         const company = companyById(action.dataset.company);
         founderDialog.close();
@@ -1259,6 +1394,7 @@
         break;
       }
       case "open-test-send": openTestSendModal(); break;
+      case "export-csv": exportOutreachCSV(); break;
     }
   });
 
@@ -1266,6 +1402,17 @@
     if ((event.key === "Enter" || event.key === " ") && event.target.matches(".startup-row")) {
       event.preventDefault();
       openCompany(event.target.dataset.company);
+    }
+
+    // ── Feature 7: keyboard shortcuts ──
+    const focused = document.activeElement;
+    if (focused && focused.matches("input, textarea, select, [contenteditable]")) return;
+    switch (event.key) {
+      case "d": event.preventDefault(); switchView("discover"); break;
+      case "w": event.preventDefault(); switchView("drafts"); break;
+      case "o": event.preventDefault(); switchView("outreach"); break;
+      case "p": event.preventDefault(); switchView("profile"); break;
+      case "?": event.preventDefault(); openShortcutsModal(); break;
     }
   });
 
@@ -1276,6 +1423,90 @@
   });
 
   document.getElementById("about-button").addEventListener("click", openAbout);
+
+  // ── Feature 6: dark mode toggle ──
+  document.getElementById("dark-toggle").addEventListener("click", () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    if (isDark) {
+      html.removeAttribute("data-theme");
+      localStorage.setItem("orbit-theme", "light");
+      document.getElementById("dark-toggle").textContent = "🌙";
+    } else {
+      html.setAttribute("data-theme", "dark");
+      localStorage.setItem("orbit-theme", "dark");
+      document.getElementById("dark-toggle").textContent = "☀️";
+    }
+  });
+
+  // ── Feature 5: Export CSV ──
+  function exportOutreachCSV() {
+    const csvField = (val) => {
+      const str = String(val ?? "");
+      if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+    const headers = ["Startup", "Founder", "Subject", "Status", "Date", "Notes", "FollowUpDate"];
+    const rows = state.outreach.map((item) => {
+      const company = companyById(item.companyId);
+      const date = item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "";
+      return [
+        csvField(company ? company.name : item.companyId),
+        csvField(company ? company.founder : ""),
+        csvField(item.subject || ""),
+        csvField(item.status || ""),
+        csvField(date),
+        csvField(item.note || ""),
+        csvField(item.followUpDate || "")
+      ].join(",");
+    });
+    const csv = [headers.join(","), ...rows].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "outreach-export.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("CSV exported.");
+  }
+
+  // ── Feature 7: shortcuts modal ──
+  function openShortcutsModal() {
+    shortcutsModal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:14px">
+        <div>
+          <h2 id="shortcuts-modal-title">Keyboard shortcuts</h2>
+          <p>Works when no input is focused.</p>
+        </div>
+        <button type="button" class="drawer-close" data-action="close-shortcuts" aria-label="Close shortcuts">×</button>
+      </div>
+      <table class="shortcuts-table">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>d</kbd></td><td>Go to Discover</td></tr>
+          <tr><td><kbd>w</kbd></td><td>Go to Drafts</td></tr>
+          <tr><td><kbd>o</kbd></td><td>Go to Outreach</td></tr>
+          <tr><td><kbd>p</kbd></td><td>Go to My Background (Profile)</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Open this shortcuts reference</td></tr>
+        </tbody>
+      </table>
+    `;
+    shortcutsModal.showModal();
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      let downOutside = false;
+      shortcutsModal.addEventListener("pointerdown", (e) => {
+        const r = shortcutsModal.getBoundingClientRect();
+        downOutside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      }, { once: false });
+      shortcutsModal.addEventListener("pointerup", (e) => {
+        const r = shortcutsModal.getBoundingClientRect();
+        if (downOutside && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) shortcutsModal.close();
+      });
+    }
+  }
 
   fetch("/api/health")
     .then((r) => (r.ok ? r.json() : null))
