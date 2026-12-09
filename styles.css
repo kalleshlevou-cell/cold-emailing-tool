@@ -440,12 +440,24 @@ h1, h2, h3, p { margin-block-start: 0; }
 .section-caption { color: var(--muted); font-size: 0.875rem; margin: 0 0 16px; }
 
 .upload-zone {
+  position: relative;
   border: 1.5px dashed #bfd0bf;
   border-radius: 10px;
   padding: 15px;
   background: #fafcf9;
   margin-block-end: 16px;
+  transition: border-color .15s ease, background .15s ease;
 }
+.upload-zone.drag-over {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.upload-status {
+  margin-block-start: 10px;
+  font-size: 0.8125rem;
+  color: var(--green-dark);
+}
+.upload-status.error { color: #b91c1c; }
 .upload-zone input {
   position: absolute;
   clip-path: inset(50%);
@@ -930,6 +942,8 @@ mark {
 [data-theme="dark"] .pipeline-table th[scope="col"],
 [data-theme="dark"] .paste-box,
 [data-theme="dark"] .upload-zone { background: #162030; }
+[data-theme="dark"] .upload-zone.drag-over { background: var(--green-soft); border-color: var(--green-dark); }
+[data-theme="dark"] .upload-status.error { color: #fca5a5; }
 [data-theme="dark"] .pipeline-table tbody tr { background: var(--paper); }
 [data-theme="dark"] .drawer-close { background: #1e293b; border-color: var(--line); }
 [data-theme="dark"] .fact-chip,

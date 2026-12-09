@@ -35,6 +35,9 @@
   let stageFilter = "All stages";
   let activeDraftId = null;
   let serverOnline = false;
+  let cvPasteDraft = "";
+  let cvPasteOpen = false;
+  let uploadNotice = { text: "", error: false };
 
   const root = document.getElementById("view-root");
   const founderDialog = document.getElementById("founder-dialog");
@@ -434,11 +437,40 @@
     }
   }
 
+  function renderFactsPreviewHtml(profileObj) {
+    const extractedSkills = splitCsv(profileObj.skills);
+    const extractedInterests = splitCsv(profileObj.interests);
+    const extractedCompanies = splitCsv(profileObj.pastCompanies);
+    return `
+      <div class="fact-group">
+        <h4>Education</h4>
+        <div class="fact-chips">
+          ${profileObj.education ? `<span class="fact-chip highlight">${escapeHtml(profileObj.education)}</span>` : `<span class="fact-chip">Not set</span>`}
+        </div>
+      </div>
+      <div class="fact-group">
+        <h4>Past companies</h4>
+        <div class="fact-chips">
+          ${extractedCompanies.length ? extractedCompanies.map((c) => `<span class="fact-chip">${escapeHtml(c)}</span>`).join("") : `<span class="fact-chip">None detected</span>`}
+        </div>
+      </div>
+      <div class="fact-group">
+        <h4>Skills (${extractedSkills.length})</h4>
+        <div class="fact-chips">
+          ${extractedSkills.length ? extractedSkills.map((s) => `<span class="fact-chip">${escapeHtml(s)}</span>`).join("") : `<span class="fact-chip">Add skills</span>`}
+        </div>
+      </div>
+      <div class="fact-group">
+        <h4>Interests (${extractedInterests.length})</h4>
+        <div class="fact-chips">
+          ${extractedInterests.length ? extractedInterests.map((i) => `<span class="fact-chip highlight">${escapeHtml(i)}</span>`).join("") : `<span class="fact-chip">Add interests</span>`}
+        </div>
+      </div>
+    `;
+  }
+
   function renderProfile() {
     const p = state.profile;
-    const extractedSkills = splitCsv(p.skills);
-    const extractedInterests = splitCsv(p.interests);
-    const extractedCompanies = splitCsv(p.pastCompanies);
 
     root.innerHTML = `
       <section class="page-heading">
@@ -454,23 +486,24 @@
           <h2>Upload CV or edit details</h2>
           <p class="section-caption">We extract education, past companies, skills, and interests to rank founders and ground every draft.</p>
 
-          <div class="upload-zone">
+          <div class="upload-zone" id="upload-zone">
             <input id="cv-upload" type="file" accept=".txt,.md,.docx,.pdf">
             <label class="upload-label" for="cv-upload">
               <span class="upload-icon" aria-hidden="true">↑</span>
               <span>
-                <strong>${state.cvName ? escapeHtml(state.cvName) : "Upload CV (.txt, .md, .docx, text .pdf)"}</strong>
+                <strong>${state.cvName ? escapeHtml(state.cvName) : "Upload or drop CV (.txt, .md, .docx, text .pdf)"}</strong>
                 <span>100% client-side parsing via File API &amp; browser DecompressionStream. Nothing is uploaded.</span>
               </span>
               <span class="button secondary small" style="margin-inline-start:auto">Choose file</span>
             </label>
+            ${uploadNotice.text ? `<div class="upload-status${uploadNotice.error ? " error" : ""}" role="status">${escapeHtml(uploadNotice.text)}</div>` : ""}
           </div>
 
-          <details class="paste-box">
+          <details class="paste-box" id="paste-box"${cvPasteOpen ? " open" : ""}>
             <summary>Or paste CV / LinkedIn text directly — or try a sample CV</summary>
             <div class="field" style="margin-top:10px">
               <label for="cv-paste">Resume or LinkedIn summary text</label>
-              <textarea id="cv-paste" placeholder="Paste your resume bullets, education, past internships/companies, and skills here..."></textarea>
+              <textarea id="cv-paste" placeholder="Paste your resume bullets, education, past internships/companies, and skills here...">${escapeHtml(cvPasteDraft)}</textarea>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="button secondary small" id="extract-paste-btn">Extract facts from pasted text</button>
@@ -543,37 +576,39 @@
           <h2>Extracted facts</h2>
           <p class="section-caption">Live summary used for matching and personalizing emails.</p>
           <div class="privacy-info">Stored only in your browser's <code>localStorage</code>. No external LLM API key is used.</div>
-          <div class="facts-preview">
-            <div class="fact-group">
-              <h4>Education</h4>
-              <div class="fact-chips">
-                ${p.education ? `<span class="fact-chip highlight">${escapeHtml(p.education)}</span>` : `<span class="fact-chip">Not set</span>`}
-              </div>
-            </div>
-            <div class="fact-group">
-              <h4>Past companies</h4>
-              <div class="fact-chips">
-                ${extractedCompanies.length ? extractedCompanies.map((c) => `<span class="fact-chip">${escapeHtml(c)}</span>`).join("") : `<span class="fact-chip">None detected</span>`}
-              </div>
-            </div>
-            <div class="fact-group">
-              <h4>Skills (${extractedSkills.length})</h4>
-              <div class="fact-chips">
-                ${extractedSkills.length ? extractedSkills.map((s) => `<span class="fact-chip">${escapeHtml(s)}</span>`).join("") : `<span class="fact-chip">Add skills</span>`}
-              </div>
-            </div>
-            <div class="fact-group">
-              <h4>Interests (${extractedInterests.length})</h4>
-              <div class="fact-chips">
-                ${extractedInterests.length ? extractedInterests.map((i) => `<span class="fact-chip highlight">${escapeHtml(i)}</span>`).join("") : `<span class="fact-chip">Add interests</span>`}
-              </div>
-            </div>
+          <div class="facts-preview" id="facts-preview">
+            ${renderFactsPreviewHtml(p)}
           </div>
         </aside>
       </div>
     `;
 
-    document.getElementById("cv-upload").addEventListener("change", handleCVUpload);
+    const uploadZone = document.getElementById("upload-zone");
+    const cvInput = document.getElementById("cv-upload");
+    const pasteBox = document.getElementById("paste-box");
+    const pasteTextarea = document.getElementById("cv-paste");
+    const profileForm = document.getElementById("profile-form");
+
+    cvInput.addEventListener("change", handleCVUpload);
+    uploadZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      uploadZone.classList.add("drag-over");
+    });
+    uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+    uploadZone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove("drag-over");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) await processUploadedFile(file);
+    });
+
+    pasteBox.addEventListener("toggle", () => {
+      cvPasteOpen = pasteBox.open;
+    });
+    pasteTextarea.addEventListener("input", () => {
+      cvPasteDraft = pasteTextarea.value;
+    });
+
     document.getElementById("extract-paste-btn").addEventListener("click", handlePastedCV);
     document.getElementById("load-sample-cv-btn").addEventListener("click", () => {
       const sample = [
@@ -585,18 +620,28 @@
         "Skills: Python, TypeScript, React, SQL, GraphQL, LLMs, AI Agents, Docker",
         "Interests: AI Infrastructure, Developer Tools, Consumer AI, early-stage teams"
       ].join("\n");
-      document.getElementById("cv-paste").value = sample;
+      cvPasteOpen = true;
+      cvPasteDraft = sample;
       const facts = window.CVParser.extractStructuredFacts(sample);
       applyExtractedFacts(facts, "Sample CV (IIT Madras)");
     });
     document.getElementById("reset-demo-btn").addEventListener("click", () => {
       state.profile = { ...defaultProfile };
       state.cvName = "";
+      cvPasteDraft = "";
+      uploadNotice = { text: "", error: false };
       persist();
       renderProfile();
       showToast("Restored sample profile.");
     });
-    document.getElementById("profile-form").addEventListener("submit", (e) => {
+
+    profileForm.addEventListener("input", () => {
+      const liveData = Object.fromEntries(new FormData(profileForm).entries());
+      const preview = document.getElementById("facts-preview");
+      if (preview) preview.innerHTML = renderFactsPreviewHtml({ ...state.profile, ...liveData });
+    });
+
+    profileForm.addEventListener("submit", (e) => {
       e.preventDefault();
       saveProfile();
     });
@@ -614,20 +659,36 @@
     if (facts.interests) updated.interests = facts.interests;
     state.profile = updated;
     if (sourceLabel) state.cvName = sourceLabel;
+    uploadNotice = {
+      text: `Extracted facts from ${sourceLabel || "CV"} — review below and click "Save & rank startups".`,
+      error: false
+    };
     persist();
     renderProfile();
     showToast("Facts extracted locally. Review fields and click Save & rank startups.");
   }
 
-  async function handleCVUpload(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
+  async function processUploadedFile(file) {
     try {
       const facts = await window.CVParser.parseFile(file);
       applyExtractedFacts(facts, file.name);
     } catch (err) {
-      showToast(err.message || "Could not parse this file. Try pasting your CV text below.", true);
+      const msg = err.message || "Could not parse this file. Try pasting your CV text below.";
+      uploadNotice = { text: msg, error: true };
+      cvPasteOpen = true;
+      renderProfile();
+      const pasteInput = document.getElementById("cv-paste");
+      if (pasteInput) pasteInput.focus();
+      showToast(msg, true);
     }
+  }
+
+  async function handleCVUpload(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    await processUploadedFile(file);
+    input.value = "";
   }
 
   function handlePastedCV() {
@@ -636,6 +697,8 @@
       showToast("Paste your resume or LinkedIn text first.", true);
       return;
     }
+    cvPasteDraft = raw;
+    cvPasteOpen = true;
     const facts = window.CVParser.extractStructuredFacts(raw);
     applyExtractedFacts(facts, "Pasted CV text");
   }
@@ -649,7 +712,14 @@
       document.getElementById("profile-name").focus();
       return;
     }
+    const emailVal = String(next.email || "").trim();
+    if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      showToast("Enter a valid email address (or leave it blank).", true);
+      document.getElementById("profile-email").focus();
+      return;
+    }
     state.profile = { ...state.profile, ...next };
+    uploadNotice = { text: "", error: false };
     persist();
     showToast("Background saved — startup rankings updated.");
     switchView("discover");

@@ -21,21 +21,52 @@ async function test(name, fn) {
   }
 }
 
-function makeZipWithSingleFile(fileName, contentBuffer) {
+function makeZipWithSingleFile(fileName, contentBuffer, useDataDescriptor = false) {
   const nameBuf = Buffer.from(fileName, "utf8");
   const compressed = zlib.deflateRawSync(contentBuffer);
-  const header = Buffer.alloc(30 + nameBuf.length);
-  header.writeUInt32LE(0x04034b50, 0);
-  header.writeUInt16LE(20, 4);
-  header.writeUInt16LE(0, 6);
-  header.writeUInt16LE(8, 8);
-  header.writeUInt32LE(0, 14);
-  header.writeUInt32LE(compressed.length, 18);
-  header.writeUInt32LE(contentBuffer.length, 22);
-  header.writeUInt16LE(nameBuf.length, 26);
-  header.writeUInt16LE(0, 28);
-  nameBuf.copy(header, 30);
-  return Buffer.concat([header, compressed]);
+  const localHeader = Buffer.alloc(30 + nameBuf.length);
+  localHeader.writeUInt32LE(0x04034b50, 0);
+  localHeader.writeUInt16LE(20, 4);
+  localHeader.writeUInt16LE(useDataDescriptor ? 0x08 : 0, 6);
+  localHeader.writeUInt16LE(8, 8);
+  localHeader.writeUInt32LE(0, 14);
+  localHeader.writeUInt32LE(useDataDescriptor ? 0 : compressed.length, 18);
+  localHeader.writeUInt32LE(useDataDescriptor ? 0 : contentBuffer.length, 22);
+  localHeader.writeUInt16LE(nameBuf.length, 26);
+  localHeader.writeUInt16LE(0, 28);
+  nameBuf.copy(localHeader, 30);
+
+  if (!useDataDescriptor) {
+    return Buffer.concat([localHeader, compressed]);
+  }
+
+  const descriptor = Buffer.alloc(16);
+  descriptor.writeUInt32LE(0x08074b50, 0);
+  descriptor.writeUInt32LE(0, 4);
+  descriptor.writeUInt32LE(compressed.length, 8);
+  descriptor.writeUInt32LE(contentBuffer.length, 12);
+
+  const cdOffset = localHeader.length + compressed.length + descriptor.length;
+  const cdHeader = Buffer.alloc(46 + nameBuf.length);
+  cdHeader.writeUInt32LE(0x02014b50, 0);
+  cdHeader.writeUInt16LE(20, 4);
+  cdHeader.writeUInt16LE(20, 6);
+  cdHeader.writeUInt16LE(0x08, 8);
+  cdHeader.writeUInt16LE(8, 10);
+  cdHeader.writeUInt32LE(compressed.length, 20);
+  cdHeader.writeUInt32LE(contentBuffer.length, 24);
+  cdHeader.writeUInt16LE(nameBuf.length, 28);
+  cdHeader.writeUInt32LE(0, 42);
+  nameBuf.copy(cdHeader, 46);
+
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(cdHeader.length, 12);
+  eocd.writeUInt32LE(cdOffset, 16);
+
+  return Buffer.concat([localHeader, compressed, descriptor, cdHeader, eocd]);
 }
 
 function makePdfWithText(text) {
@@ -132,7 +163,7 @@ await test("CVParser extracts structured facts from plain text, DOCX, and FlateD
   assert.equal(textFacts.interests.includes("Deeptech"), false);
 
   const xml = `<?xml version="1.0"?><w:document><w:body><w:p><w:r><w:t>Karan Patel</w:t></w:r></w:p><w:p><w:r><w:t>B.Tech IIT Bombay</w:t></w:r></w:p><w:p><w:r><w:t>Intern at Razorpay</w:t></w:r></w:p><w:p><w:r><w:t>Skills: Python, React, LLMs</w:t></w:r></w:p></w:body></w:document>`;
-  const zipBuf = makeZipWithSingleFile("word/document.xml", Buffer.from(xml, "utf8"));
+  const zipBuf = makeZipWithSingleFile("word/document.xml", Buffer.from(xml, "utf8"), true);
   const docxFacts = await ctx.window.CVParser.parseFile({
     name: "resume.docx",
     arrayBuffer: async () => zipBuf.buffer.slice(zipBuf.byteOffset, zipBuf.byteOffset + zipBuf.byteLength)
@@ -196,7 +227,9 @@ await test("End-to-end UI flow: ranking, founder drawer, grounded drafts, and tr
     "discover-count", "draft-count", "outreach-count", "sidebar-name", "sidebar-role",
     "sidebar-avatar", "breadcrumb-current", "sidebar", "mobile-menu", "about-button",
     "dark-toggle", "toast-region", "discover-search-form", "startup-search",
-    "category-filter", "stage-filter", "mode-chip"
+    "category-filter", "stage-filter", "mode-chip", "upload-zone", "cv-upload",
+    "paste-box", "cv-paste", "extract-paste-btn", "load-sample-cv-btn",
+    "reset-demo-btn", "profile-form", "facts-preview", "profile-name", "profile-email"
   ]) {
     elements[id] = makeEl(id);
   }
@@ -222,6 +255,24 @@ await test("End-to-end UI flow: ranking, founder drawer, grounded drafts, and tr
       getItem: (k) => storage.get(k) ?? null,
       setItem: (k, v) => storage.set(k, String(v))
     },
+    FormData: class FormData {
+      entries() {
+        return [
+          ["name", "Riya Sharma"],
+          ["email", "riya@example.com"],
+          ["education", "B.Tech CS, IIT Madras"],
+          ["pastCompanies", "Hasura"],
+          ["skills", "Python, React"],
+          ["interests", "Developer Tools"],
+          ["location", "Bengaluru"],
+          ["preferredStage", "Series A"],
+          ["targetRole", "Founding Engineer"],
+          ["portfolioUrl", "https://github.com/riya"],
+          ["experience", "Intern at Hasura"],
+          ["goals", "Build devtools"]
+        ];
+      }
+    },
     HTMLDialogElement: function HTMLDialogElement() {},
     fetch: async () => ({ ok: false }),
     console
@@ -230,11 +281,34 @@ await test("End-to-end UI flow: ranking, founder drawer, grounded drafts, and tr
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(rootDir, "data/startups.js"), "utf8"), ctx);
   vm.runInContext(fs.readFileSync(path.join(rootDir, "data/mx-snapshot.js"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(rootDir, "cv-parser.js"), "utf8"), ctx);
   vm.runInContext(fs.readFileSync(path.join(rootDir, "app.js"), "utf8"), ctx);
 
   assert.match(elements["view-root"].innerHTML, /Sarvam AI/);
   assert.match(elements["view-root"].innerHTML, /Composio/);
   assert.equal(elements["discover-count"].textContent, 22);
+
+  // Navigate to My background
+  const navTarget = {
+    dataset: { view: "profile" },
+    closest: (sel) => (sel === "[data-view]" ? navTarget : null)
+  };
+  for (const fn of docListeners.click || []) {
+    fn({ target: navTarget, preventDefault() {} });
+  }
+  assert.equal(elements["breadcrumb-current"].textContent, "My background");
+  assert.match(elements["view-root"].innerHTML, /Upload or drop CV/);
+  assert.match(elements["view-root"].innerHTML, /id="profile-form"/);
+
+  // Trigger Load sample CV & extract
+  elements["load-sample-cv-btn"].dispatchEvent({ type: "click" });
+  assert.equal(elements["sidebar-name"].textContent, "Riya Sharma");
+  assert.match(elements["view-root"].innerHTML, /IIT Madras/);
+  assert.match(elements["view-root"].innerHTML, /Hasura/);
+
+  // Submit profile form and verify Discover renders with updated profile
+  elements["profile-form"].dispatchEvent({ type: "submit", preventDefault() {} });
+  assert.equal(elements["breadcrumb-current"].textContent, "Discover");
 });
 
 console.log(`\nAll ${passed} test suites checked.`);
