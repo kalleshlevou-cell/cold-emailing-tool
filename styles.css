@@ -652,7 +652,8 @@ h1, h2, h3, p { margin-block-start: 0; }
   .pipeline-table td:nth-of-type(1)::before { content: "Subject"; }
   .pipeline-table td:nth-of-type(2)::before { content: "Date"; }
   .pipeline-table td:nth-of-type(3)::before { content: "Status"; }
-  .pipeline-table td:nth-of-type(4)::before { content: "Notes / Next step"; }
+  .pipeline-table td:nth-of-type(4)::before { content: "Follow-up"; }
+  .pipeline-table td:nth-of-type(5)::before { content: "Notes / Next step"; }
 }
 
 .empty-panel { padding: 42px 20px; text-align: center; }
@@ -922,8 +923,18 @@ mark {
 [data-theme="dark"] .btn-schedule-followup { background: #1e293b; border-color: var(--line); }
 [data-theme="dark"] .nav-link:hover { background: #1e293b; }
 [data-theme="dark"] .startup-row:hover { background: #192231; }
+[data-theme="dark"] .draft-item { background: var(--paper); }
 [data-theme="dark"] .draft-item.active,
 [data-theme="dark"] .draft-item:hover { background: #192231; }
+[data-theme="dark"] .results-subhead,
+[data-theme="dark"] .pipeline-table th[scope="col"],
+[data-theme="dark"] .paste-box,
+[data-theme="dark"] .upload-zone { background: #162030; }
+[data-theme="dark"] .pipeline-table tbody tr { background: var(--paper); }
+[data-theme="dark"] .drawer-close { background: #1e293b; border-color: var(--line); }
+[data-theme="dark"] .fact-chip,
+[data-theme="dark"] .category-tag,
+[data-theme="dark"] .nav-count { background: #263347; color: var(--ink); }
 [data-theme="dark"] .button.secondary { background: #1e293b; color: var(--ink); border-color: var(--line); }
 [data-theme="dark"] .button.secondary:hover { background: #334155; }
 [data-theme="dark"] .tone-pill { background: #1e293b; border-color: var(--line); }

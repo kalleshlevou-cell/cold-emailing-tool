@@ -89,7 +89,17 @@
     const text = el.textContent;
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(`(${escaped})`, "gi");
-    el.innerHTML = text.replace(regex, "<mark>$1</mark>");
+    const parts = text.split(regex);
+    el.textContent = "";
+    parts.forEach((part, idx) => {
+      if (idx % 2 === 1) {
+        const mark = document.createElement("mark");
+        mark.textContent = part;
+        el.appendChild(mark);
+      } else if (part) {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
   }
 
   function initials(value) {
@@ -1495,17 +1505,6 @@
       </table>
     `;
     shortcutsModal.showModal();
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      let downOutside = false;
-      shortcutsModal.addEventListener("pointerdown", (e) => {
-        const r = shortcutsModal.getBoundingClientRect();
-        downOutside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      }, { once: false });
-      shortcutsModal.addEventListener("pointerup", (e) => {
-        const r = shortcutsModal.getBoundingClientRect();
-        if (downOutside && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) shortcutsModal.close();
-      });
-    }
   }
 
   fetch("/api/health")
